@@ -9,12 +9,13 @@ Let `$ARTIFACT_ROOT` refers to root folder of the artifact, which for this conta
 ## Importing the docker container
 -----------------------------------------
 Download the Docker image file, `sas_image.tar`, and load it in docker by, `docker load -i path/to/sas_image.tar`
-To get the commandprompt to execute the following:
-    ```bash
-    docker run -it sas/scripts
-    cd /root/Docker
-    ```
-    
+
+To get the command-prompt execute the following:
+```bash
+docker run -it sas/scripts
+cd /root/Docker
+```
+
 
 
 ## Running The Experiments
@@ -79,17 +80,17 @@ The readscript (`results/read.py`) takes in the different output files of the to
 
 Note that the log files, input to the readscript, should be all from the same benchmark suite. The exact command to run the readscript, for example, to compare the log files `sorcar-max-gpuverify.txt`, `sorcar-greedy-gpuverify.txt`, and `gpuverify-gpuverify.txt` generated correspondingly by the tools, `sorcar-max`, `sorcar-greedy` and `GPUVerify` on the on the GPUVerify benchmarks, would be:
 
-    ```bash
-    cd $ARTIFACT_ROOT/results
-    python read.py sorcar-max-gpuverify.txt sorcar-greedy-gpuverify.txt gpuverify-gpuverify.txt
-    ```
+```bash
+cd $ARTIFACT_ROOT/results
+python read.py sorcar-max-gpuverify.txt sorcar-greedy-gpuverify.txt gpuverify-gpuverify.txt
+```
 
 Similarly to compare the log files `sorcar-max-dryad.txt`, `sorcar-greedy-dryad.txt`, and  `neider-etal-dryad.txt` generated correspondingly by the tools `sorcar-max`, `sorcar-greedy` and the tool from Neider et. al., the command is as follows:  
 
-    ```bash
-    cd $ARTIFACT_ROOT/results
-    python read.py sorcar-max-dryad.txt sorcar-greedy-dryad.txt neider-etal-dryad.txt
-    ```
+```bash
+cd $ARTIFACT_ROOT/results
+python read.py sorcar-max-dryad.txt sorcar-greedy-dryad.txt neider-etal-dryad.txt
+```
 
 
 ## Setup
