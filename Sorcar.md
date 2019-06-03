@@ -1,12 +1,12 @@
 Sorcar
 ==================
-This artifact is provided as a Docker container running Ubuntu 16.04 and has been created following the steps mentioned in 
+This artifact is provided as a Docker image running Ubuntu 16.04 and has been created following the steps mentioned in 
 the section [Setup](#Setup). The setup and the execution instructions will work on any 64-bit Linux Environment. 
 
-Let `$ARTIFACT_ROOT` refers to root folder of the artifact, which for this container is `/root/Docker`. 
+Let `$ARTIFACT_ROOT` refers to root folder of the artifact, which for this image is `/root/Docker`. 
 
 
-## Importing the docker container
+## Importing the docker image
 -----------------------------------------
 Download the Docker image file, `sas_image.tar`, and load it in docker by, `docker load -i path/to/sas_image.tar`
 
@@ -95,7 +95,7 @@ python read.py sorcar-max-dryad.txt sorcar-greedy-dryad.txt neider-etal-dryad.tx
 
 ## Setup
 -----------------------------------------
-This section contains the steps required to setup the different components of the artifact. They are already executed in the provided Docker container, so one can skip this section. However these steps can be followed on any 64-bit Linux environment to reproduce the artifact. 
+This section contains the steps required to setup the different components of the artifact. They are already executed in the provided Docker image, so one can skip this section. However these steps can be followed on any 64-bit Linux environment to reproduce the artifact. 
 
 
 1. **Dependencies**: 
