@@ -1,11 +1,20 @@
 Sorcar
 ==================
-This artifact is provided as a VirtualBox VM running Ubuntu 18.04 and has been created following the steps mentioned in 
+This artifact is provided as a Docker container running Ubuntu 16.04 and has been created following the steps mentioned in 
 the section [Setup](#Setup). The setup and the execution instructions will work on any 64-bit Linux Environment. 
 
-Let `$ARTIFACT_ROOT` refers to root folder of the artifact, which for this VM is `/home/sas/Artifact`. 
-The `username:password` of this VM is `sas:sas`.
+Let `$ARTIFACT_ROOT` refers to root folder of the artifact, which for this container is `/root/Docker`. 
 
+
+## Importing the docker container
+-----------------------------------------
+Download the Docker image file, `sas_image.tar`, and load it in docker by, `docker load -i path/to/sas_image.tar`
+To get the commandprompt to execute the following:
+    ```bash
+    docker run -it sas/scripts
+    cd /root/Docker
+    ```
+    
 
 
 ## Running The Experiments
@@ -28,7 +37,7 @@ Options:
 ```
 
 
-The switch `tool` specifies the tool to run, and the switch `benchmark` specifies the benchmark suite to run the selected tool on. Note that the configurations "`--tool gpuverify --benchmark dryad`" and "`--tool neider-etal --benchmark gpuverify`" are invalid. The `output` parameter specifies the path to the file where the execution output will be saved. The name and location of this file can be arbitrary. These output files will be later used to generate a table containing all the results and also to compare the tools. 
+The switch `tool` specifies the tool to run, and the switch `benchmark` specifies the benchmark suite to run the selected tool on. Note that the configurations "`--tool gpuverify --benchmark dryad`" and "`--tool neider-etal --benchmark gpuverify`" are invalid. The `output` parameter specifies the path to the file where the execution output will be saved. The name and location of this file can be arbitrary. These output files will be later used to generate a table containing all the results comparing the different tools. 
 
 
 For the following configurations, the exact command to run the corresponding experiment would be
@@ -70,43 +79,43 @@ The readscript (`results/read.py`) takes in the different output files of the to
 
 Note that the log files, input to the readscript, should be all from the same benchmark suite. The exact command to run the readscript, for example, to compare the log files `sorcar-max-gpuverify.txt`, `sorcar-greedy-gpuverify.txt`, and `gpuverify-gpuverify.txt` generated correspondingly by the tools, `sorcar-max`, `sorcar-greedy` and `GPUVerify` on the on the GPUVerify benchmarks, would be:
 
-```bash
-cd $ARTIFACT_ROOT/results
-python read.py sorcar-max-gpuverify.txt sorcar-greedy-gpuverify.txt gpuverify-gpuverify.txt
-```
+    ```bash
+    cd $ARTIFACT_ROOT/results
+    python read.py sorcar-max-gpuverify.txt sorcar-greedy-gpuverify.txt gpuverify-gpuverify.txt
+    ```
 
 Similarly to compare the log files `sorcar-max-dryad.txt`, `sorcar-greedy-dryad.txt`, and  `neider-etal-dryad.txt` generated correspondingly by the tools `sorcar-max`, `sorcar-greedy` and the tool from Neider et. al., the command is as follows:  
 
-```bash
-cd $ARTIFACT_ROOT/results
-python read.py sorcar-max-dryad.txt sorcar-greedy-dryad.txt neider-etal-dryad.txt
-```
-
-
+    ```bash
+    cd $ARTIFACT_ROOT/results
+    python read.py sorcar-max-dryad.txt sorcar-greedy-dryad.txt neider-etal-dryad.txt
+    ```
 
 
 ## Setup
 -----------------------------------------
-This section contains the steps required to setup the different components of the artifact. They are  already executed in the provided VM, so one can skip this section. However these steps can be followed on any 64-bit Linux environment to reproduce the artifact. 
+This section contains the steps required to setup the different components of the artifact. They are already executed in the provided Docker container, so one can skip this section. However these steps can be followed on any 64-bit Linux environment to reproduce the artifact. 
 
 
 1. **Dependencies**: 
     
-    1. *Z3*:  Download Z3 binary from: https://github.com/Z3Prover/z3/releases/download/z3-4.8.4/z3-4.8.4.d6df51951f4c-x64-ubuntu-16.04.zip  
+    1. *Z3*:  Download Z3 binary from: https://github.com/Z3Prover/z3/releases/download/z3-4.6.0/z3-4.6.0-x64-ubuntu-16.04.zip  
         Unzip and place the contents of the zip file in the folder `$ARTIFACT_ROOT/z3`
         
-    2. *Mono*: Detailed installation guide of mono can be found here: https://www.mono-project.com/download/stable/#download-lin. For Ubuntu 18.04, the commands are as follows:
+    2. *Mono*: Detailed installation guide of mono can be found here: https://www.mono-project.com/download/stable/#download-lin. For Ubuntu 16.04, the commands are as follows:
+        
         ```bash
-        sudo apt install gnupg ca-certificates
-        sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF
-        echo "deb https://download.mono-project.com/repo/ubuntu stable-bionic main" | sudo tee /etc/apt/sources.list.d/mono-official-stable.list
-        sudo apt update
-        sudo apt install mono-complete
+        apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF
+        apt install apt-transport-https ca-certificates
+        echo "deb https://download.mono-project.com/repo/ubuntu stable-xenial main" | tee /etc/apt/sources.list.d/mono-official-stable.list
+        apt update
+        apt install -y mono-complete
         ```
         
     3. *Others packages*:
         ```bash
-        sudo apt install python g++ make
+        apt-get install -y g++ make python  python-pip nano time wget unzip zip 
+        pip install prettytable xlsxwriter numpy
         ```
     
 2. **GPUVerify**: 
@@ -125,16 +134,15 @@ Unzip and place the contents of the zip file in the folder `$ARTIFACT_ROOT/gpuve
     ```
 
 1. **Sorcar Learner**: The Sorcar learning algorithm and all of its variants are implemented in C++.  
-*Sources*: `$ARTIFACT_ROOT/sources/Sorcar`  
+*Sources*: `$ARTIFACT_ROOT/learner/SorcarHornV2/src`  
 *Compilation*: Compile the source and copy the generated `sorcar` executable to the teacher binary directory. 
     ```bash
     cd $ARTIFACT_ROOT/learner/SorcarHornV2/src/
     make clean
     make all
+    mkdir -p $ARTIFACT_ROOT/boogie_horn_sorcar_false/Binaries
     cp $ARTIFACT_ROOT/learner/SorcarHornV2/src/sorcar $ARTIFACT_ROOT/boogie_horn_sorcar_false/Binaries
     ```
-    
-    
     
     
     
